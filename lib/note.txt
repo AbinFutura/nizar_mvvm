@@ -1,0 +1,97 @@
+MVVM
+
+software architecture
+
+app contains -> UI, validations, calculations, api, 
+                satate management, database integrations
+
+instead of writing all the things in one file with mixedd logic we can use
+architectural patterns
+
+MVVM - Model, View, View Model
+
+Model -> represent the application's data and rules related to that data
+
+class ProductModel{
+
+    final String name;
+    final String price;
+
+    ProductModel({
+        required this.name,
+        required this.price
+    })
+}
+
+View -> viewmodel -> model -> viewmodel -> view
+
+Model -> what is the data
+View -> how should it be displayed
+ViewModel -> What should happen when the user interacts
+
+
+Ecommerce -> authentication(login & signup ), product, settings
+
+layer first architecture
+------------------------
+lib - Model
+        - login_model
+        - signup_model
+        - product_model
+        - setting_model
+    - ViewModel
+        - login_viewmodel
+        - signup_viewmodel
+        - product_viewmodel
+        - settings_viewmodel
+    - View
+        - login_screen
+        - signup_screen
+        - home_screen
+        - fav_screen
+        - settings_screen
+
+
+feauture first architecture
+lib - core
+       -constants - app constants, storage keys, spacing values
+       -theme     - colors, typography, component themes
+       -network   - api connection- http / dio, interceptors, network configuration
+       -services  - local storage, notification, platform service
+       -routes    - navigation, route names, route guards
+       -utils     - validators, fromatter, helper functions
+       -widgets   - globally resusable widgets
+    
+    - feautures
+       -authentication
+          -models
+          -views
+          -viewmodels
+          -repositories
+          -widgets
+    
+       - home
+          - models
+          - views
+          - viewmodels
+          - repositories
+          - widgets
+
+        - settings
+          - views
+          - viewmodel
+          - repositories
+          - models
+          - widgets
+
+
+
+
+REST - architectural style
+HTTP - communication protocol
+JSON - Data exchange fromat
+API - communication interface
+Postman - API testing tool
+Dio, http - http client package for dart
+
+
