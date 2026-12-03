@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:mvvm_arc/core/network/dio_client.dart';
 import 'package:mvvm_arc/features/address/model/address_model.dart';
 import 'package:mvvm_arc/features/address/viewmodel/address_viewmodel.dart';
+import 'package:mvvm_arc/features/products/repositories/product_repository.dart';
+import 'package:mvvm_arc/features/products/services/product_service.dart';
+import 'package:mvvm_arc/features/products/viewmodel/product_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
@@ -15,6 +19,7 @@ import 'features/address/repositories/address_repository.dart';
 
 
 Future<void> main() async {
+  
   WidgetsFlutterBinding.ensureInitialized();
 
   // Hive initialization
@@ -57,6 +62,17 @@ Future<void> main() async {
             context.read<AddressRepository>(),
           ),
         ),
+
+
+        Provider<DioClient>(create: (context)=>DioClient()),
+
+        Provider<ProductService>(create: (conttext)=>ProductService(conttext.read<DioClient>())),
+        Provider<ProductRepository>(create: (conttext)=>ProductRepository(conttext.read<ProductService>())),
+
+        ChangeNotifierProvider<ProductViewModel>(create: (context)=>
+        ProductViewModel(context.read<ProductRepository>())
+        )
+
       ],
       child: MyApp(),
     ),
