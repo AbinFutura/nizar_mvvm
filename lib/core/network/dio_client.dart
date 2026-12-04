@@ -1,12 +1,10 @@
 import 'package:dio/dio.dart';
 
-import '../constants/api_endpoints.dart';
-
 class DioClient {
   final Dio dio;
 
   DioClient({
-    String baseUrl = ApiEndpoints.baseUrl,
+    required String baseUrl,
   }) : dio = Dio(
           BaseOptions(
             baseUrl: baseUrl,
@@ -19,31 +17,51 @@ class DioClient {
           ),
         );
 
-  Future<Response> get(String endpoint) async {
-    return await dio.get(endpoint);
+  // GET
+  Future<Response> get(
+    String endpoint, {
+    Options? options,
+  }) async {
+    return await dio.get(
+      endpoint,
+      options: options,
+    );
   }
 
+  // POST
   Future<Response> post(
     String endpoint, {
     Object? data,
+    Options? options,
   }) async {
     return await dio.post(
       endpoint,
       data: data,
+      options: options,
     );
   }
 
+  // PATCH
   Future<Response> patch(
     String endpoint, {
     Object? data,
+    Options? options,
   }) async {
     return await dio.patch(
       endpoint,
       data: data,
+      options: options,
     );
   }
 
-  Future<Response> delete(String endpoint) async {
-    return await dio.delete(endpoint);
+  // DELETE
+  Future<Response> delete(
+    String endpoint, {
+    Options? options,
+  }) async {
+    return await dio.delete(
+      endpoint,
+      options: options,
+    );
   }
 }
