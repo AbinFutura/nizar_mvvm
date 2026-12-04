@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mvvm_arc/core/constants/api_endpoints.dart';
 import 'package:mvvm_arc/core/network/dio_client.dart';
 import 'package:mvvm_arc/features/address/model/address_model.dart';
 import 'package:mvvm_arc/features/address/viewmodel/address_viewmodel.dart';
@@ -64,7 +65,7 @@ Future<void> main() async {
         ),
 
 
-        Provider<DioClient>(create: (context)=>DioClient()),
+        Provider<DioClient>(create: (context)=>DioClient(baseUrl: ApiEndpoints.notebaseUrl)),
 
         Provider<ProductService>(create: (conttext)=>ProductService(conttext.read<DioClient>())),
         Provider<ProductRepository>(create: (conttext)=>ProductRepository(conttext.read<ProductService>())),

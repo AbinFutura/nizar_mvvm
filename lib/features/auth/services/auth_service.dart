@@ -25,7 +25,7 @@ class AuthService {
     return SignupResponseModel.fromJson(response.data);
   }
 
-  // signup
+  // login
   Future<TokenModel> login(
     AuthRequestModel request,
   ) async {
@@ -37,7 +37,7 @@ class AuthService {
     return TokenModel.fromJson(response.data);
   }
 
-  // signup
+  // refresh
   Future<TokenModel> refreshToken(
     String refreshToken,
   ) async {
@@ -51,7 +51,7 @@ class AuthService {
     return TokenModel.fromJson(response.data);
   }
 
-  // signup
+  // logout
   Future<void> logout(String accessToken) async {
     await dioClient.post(
       ApiEndpoints.logout,
