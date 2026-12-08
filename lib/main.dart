@@ -1,81 +1,145 @@
 import 'package:flutter/material.dart';
-import 'package:mvvm_arc/core/constants/api_endpoints.dart';
-import 'package:mvvm_arc/core/network/dio_client.dart';
 import 'package:mvvm_arc/features/address/model/address_model.dart';
-import 'package:mvvm_arc/features/address/viewmodel/address_viewmodel.dart';
-import 'package:mvvm_arc/features/products/repositories/product_repository.dart';
-import 'package:mvvm_arc/features/products/services/product_service.dart';
+import 'package:mvvm_arc/features/auth/viemodels/auth_view_model.dart';
 import 'package:mvvm_arc/features/products/viewmodel/product_viewmodel.dart';
 import 'package:provider/provider.dart';
-import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
-import 'package:mvvm_arc/app.dart';
+import 'app.dart';
 
+// CORE
 import 'core/constants/storage_keys.dart';
+import 'core/constants/api_endpoints.dart';
 import 'core/services/storage_service.dart';
-import 'core/services/hive_service.dart';
 
+import 'core/services/secure_storage_service.dart';
+import 'core/network/dio_client.dart';
+
+// THEME
 import 'features/settings/viewmodel/theme_view_model.dart';
-import 'features/address/repositories/address_repository.dart';
 
+// ADDRESS
+
+
+// PRODUCTS
+import 'features/products/services/product_service.dart';
+import 'features/products/repositories/product_repository.dart';
+
+
+// AUTHENTICATION
+import 'features/auth/services/auth_service.dart';
+import 'features/auth/repositories/auth_repository.dart';
 
 Future<void> main() async {
-  
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Hive initialization
+  // EXISTING HIVE INITIALIZATION
   await Hive.initFlutter();
 
   Hive.registerAdapter(AddressModelAdapter());
 
-  final addressBox = await Hive.openBox<AddressModel>(
-    StorageKeys.addressesBox,
-  );
+  // final addressBox = await Hive.openBox<AddressModel>(
+  //   StorageKeys.addressesBox,
+  // );
 
-  // Existing theme configuration
+  // EXISTING THEME CONFIGURATION
   final storageService = StorageService();
+
   final themeVM = ThemeViewModel(storageService);
+
   await themeVM.loadTheme();
 
   runApp(
     MultiProvider(
       providers: [
-        // Theme Provider
+
+        // THEME
         ChangeNotifierProvider<ThemeViewModel>.value(
           value: themeVM,
         ),
 
-        // Hive Service Provider
-        Provider<HiveService<AddressModel>>(
-          create: (_) => HiveService(addressBox),
-        ),
+        // // HIVE
+        // Provider<HiveService<AddressModel>>(
+        //   create: (_) => HiveService(addressBox),
+        // ),
 
-        // Address Repository Provider
-        Provider<AddressRepository>(
-          create: (context) => AddressRepository(
-            context.read<HiveService<AddressModel>>(),
+        // // ADDRESS REPOSITORY
+        // Provider<AddressRepository>(
+        //   create: (context) => AddressRepository(
+        //     context.read<HiveService<AddressModel>>(),
+        //   ),
+        // ),
+
+        // // ADDRESS VIEWMODEL
+        // ChangeNotifierProvider<AddressViewModel>(
+        //   create: (context) => AddressViewModel(
+        //     context.read<AddressRepository>(),
+        //   ),
+        // ),
+
+        // PRODUCT DIO CLIENT
+        Provider<DioClient>(
+          create: (_) => DioClient(
+            baseUrl: ApiEndpoints.baseUrl,
           ),
         ),
 
-        // Address ViewModel Provider
-        ChangeNotifierProvider<AddressViewmodel>(
-          create: (context) => AddressViewmodel(
-            context.read<AddressRepository>(),
+        // PRODUCT SERVICE
+        Provider<ProductService>(
+          create: (context) => ProductService(
+            context.read<DioClient>(),
           ),
         ),
 
+        // PRODUCT REPOSITORY
+        Provider<ProductRepository>(
+          create: (context) => ProductRepository(
+            context.read<ProductService>(),
+          ),
+        ),
 
-        Provider<DioClient>(create: (context)=>DioClient(baseUrl: ApiEndpoints.notebaseUrl)),
+        // PRODUCT VIEWMODEL
+        ChangeNotifierProvider<ProductViewModel>(
+          create: (context) => ProductViewModel(
+            context.read<ProductRepository>(),
+          ),
+        ),
 
-        Provider<ProductService>(create: (conttext)=>ProductService(conttext.read<DioClient>())),
-        Provider<ProductRepository>(create: (conttext)=>ProductRepository(conttext.read<ProductService>())),
+        // ===========================
+        // NEW AUTHENTICATION PROVIDERS
+        // ===========================
 
-        ChangeNotifierProvider<ProductViewModel>(create: (context)=>
-        ProductViewModel(context.read<ProductRepository>())
-        )
+        Provider<SecureStorageService>(
+          create: (_) => SecureStorageService(),
+        ),
 
+        Provider<AuthService>(
+          create: (_) => AuthService(
+            DioClient(
+              baseUrl: ApiEndpoints.notebaseUrl,
+            ),
+          ),
+        ),
+
+        Provider<AuthRepository>(
+          create: (context) => AuthRepository(
+            context.read<AuthService>(),
+            context.read<SecureStorageService>(),
+          ),
+        ),
+
+        ChangeNotifierProvider<AuthViewModel>(
+          lazy: false,
+          create: (context) => AuthViewModel(
+            context.read<AuthRepository>(),
+          ),
+        ),
       ],
+
       child: MyApp(),
     ),
   );
+}
+
+class AddressViewModel {
 }
