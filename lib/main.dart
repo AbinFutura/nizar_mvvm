@@ -7,8 +7,7 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import 'app.dart';
 
-// CORE
-import 'core/constants/storage_keys.dart';
+
 import 'core/constants/api_endpoints.dart';
 import 'core/services/storage_service.dart';
 
@@ -139,7 +138,4 @@ Future<void> main() async {
       child: MyApp(),
     ),
   );
-}
-
-class AddressViewModel {
 }

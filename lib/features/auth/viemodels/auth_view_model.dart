@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mvvm_arc/features/auth/model/auth_request_model.dart';
 import 'package:mvvm_arc/features/auth/model/token_model.dart';
 import 'package:mvvm_arc/features/auth/repositories/auth_repository.dart';
@@ -68,7 +68,11 @@ class AuthViewModel extends ChangeNotifier {
           ? "Invalid email or password"
           : "Unable to login";
       return false;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      if (kDebugMode) {
+        debugPrint("Login error: $e");
+        debugPrintStack(stackTrace: stackTrace);
+      }
       error = "unable to login";
       return false;
     } finally {
@@ -157,7 +161,7 @@ class AuthViewModel extends ChangeNotifier {
 
   //logout
   Future<bool> logout() async {
-    if (isLoading || isAuthenticated) return false;
+    if (isLoading || !isAuthenticated) return false;
 
     isLoading = true;
     _isLoggingOut = true;
@@ -185,6 +189,8 @@ class AuthViewModel extends ChangeNotifier {
       sessionVersion++;
       return true;
     } catch (e) {
+
+      
       error = "Logout failed";
       return false;
     } finally {

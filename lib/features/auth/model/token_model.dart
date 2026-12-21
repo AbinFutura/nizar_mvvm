@@ -11,7 +11,7 @@ class TokenModel {
   @JsonKey(name: 'refresh_token')
   final String refreshToken;
   @JsonKey(name: 'expires_in')
-  final String expiresIn;
+  final int expiresIn;
 
   TokenModel({
     required this.tokenType,
