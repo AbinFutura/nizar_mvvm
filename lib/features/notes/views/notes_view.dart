@@ -89,6 +89,7 @@ class NotesView extends StatelessWidget {
         onPressed: isBusy ? null : vm.openAddForm,
         child: Icon(Icons.add),
       ),
+      body: buildBody(context, vm, isBusy),
       // body: ,
     );
   }

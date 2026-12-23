@@ -14,6 +14,7 @@ class NoteCard extends StatelessWidget {
         title: Text(note.title),
         subtitle: Text(note.body, maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(onPressed: onEdit, icon: Icon(Icons.edit_outlined)),
             IconButton(onPressed: onDelete, icon: Icon(Icons.delete)),
