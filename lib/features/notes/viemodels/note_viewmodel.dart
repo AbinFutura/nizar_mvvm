@@ -16,7 +16,7 @@ class NoteViewmodel extends ChangeNotifier {
   bool isFormOpen = false;
   NoteModel? selectedNote;
 
- final bool _disposed = false;
+   bool _disposed = false;
 
   Future<void> fetchNotes() async {
     if (isLoading || _disposed) return;
@@ -57,5 +57,79 @@ class NoteViewmodel extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  Future<bool> updateNote(String id, NoteRequestModel request) async {
+    if (isLoading || _disposed) return false;
+    isLoading = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      final updatedNote = await repository.updateNote(id, request);
+
+      final index = notes.indexWhere((note) => note.id == id);
+
+      if (index != -1) {
+        notes[index] = updatedNote;
+      }
+
+      return true;
+    } catch (e) {
+      error = "unable to update note";
+      return false;
+    } finally {
+      isLoading = false;
+
+      if (!_disposed) {
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<bool> deleteNote(String id) async {
+    if (isLoading || _disposed) return false;
+
+    isLoading = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      await repository.deleteNote(id);
+      notes.removeWhere((note) => note.id == id);
+      return true;
+    } catch (e) {
+      error = "Unable to delete note";
+      return false;
+    } finally {
+      isLoading = false;
+      if (!_disposed) {
+        notifyListeners();
+      }
+    }
+  }
+
+  openAddForm() {
+    selectedNote = null;
+    isFormOpen = true;
+    notifyListeners();
+  }
+
+  openEditForm(NoteModel note) {
+    selectedNote = note;
+    isFormOpen = true;
+    notifyListeners();
+  }
+
+  closeForm() {
+    selectedNote = null;
+    isFormOpen = false;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
